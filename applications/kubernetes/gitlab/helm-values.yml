@@ -9,9 +9,6 @@ global:
   registry:
     serviceName: gitlab-registry
 
-  nginx-ingress:
-    enabled: false
-
   ingress:
     enabled: false
     tls:
@@ -50,6 +47,9 @@ global:
 
   shell:
     port: 2222
+
+nginx-ingress:
+  enabled: false
 
 gitlab:
   webservice:
