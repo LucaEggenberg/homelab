@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: qbittorrent
 spec:
+  strategy:
+    type: Recreate
   selector: 
     matchLabels:
       app: qbittorrent
@@ -15,17 +17,41 @@ spec:
       containers:
       - image: qmcgaw/gluetun:latest
         name: gluetun
-        lifecycle:
-          postStart:
-            exec:
-              command: ["/bin/sh", "-c", "(ip rule del table 51820; ip -6 rule del table 51820) || true"]
         env:
           - name: VPN_SERVICE_PROVIDER
             value: protonvpn
+          - name: VPN_TYPE
+            value: wireguard
           - name: VPN_PORT_FORWARDING
             value: "on"
+          - name: PORT_FORWARD_ONLY
+            value: "on"
+          - name: SERVER_COUNTRIES
+            value: Switzerland
+          - name: UPDATER_PERIOD
+            value: 24h
+
+          - name: WIREGUARD_PRIVATE_KEY
+            valueFrom:
+              secretKeyRef:
+                key: WIREGUARD_PRIVATE_KEY
+                name: proton-secrets
+          - name: WIREGUARD_ADDRESSES
+            value: "10.2.0.2/32"
+          - name: WIREGUARD_MTU
+            value: "1320"
+          - name: DNS_ADDRESS
+            value: "10.2.0.1"
+
+          - name: FIREWALL_INPUT_PORTS
+            value: "8000,8080"
+          - name: FIREWALL_OUTBOUND_SUBNETS
+            value: "10.42.0.0/16,10.43.0.0/16,10.10.20.0/24"
+
           - name: TZ
-            value: UTC/UTC
+            value: UTC
+          - name: HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE 
+            value: '{"auth":"none"}'
           - name: VPN_PORT_FORWARDING_UP_COMMAND
             value: >
               /bin/sh -ec '
@@ -41,24 +67,6 @@ spec:
                   && echo "qb listen_port confirmed ${PORT}" \
                   || (echo "qb listen_port not confirmed" && exit 1);
               '
-          # Wireguard-settings
-          - name: VPN_TYPE
-            value: wireguard
-          - name: WIREGUARD_PUBLIC_KEY
-            value: "pzBOn/wT1A/bBr0xa/7hJ5o9rX58Lb3pUxipBdC8DV4="
-          - name: WIREGUARD_PRIVATE_KEY
-            valueFrom:
-              secretKeyRef:
-                key: WIREGUARD_PRIVATE_KEY
-                name: proton-secrets
-          - name: WIREGUARD_ENDPOINT_IP
-            value: "89.222.96.1"
-          - name: WIREGUARD_ADDRESSES
-            value: "10.2.0.2/32"
-          - name: DNS_ADDRESS
-            value: "10.2.0.1"
-          - name: HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE 
-            value: '{"auth":"none"}' # no auth fine for internal service
         volumeMounts:
           - mountPath: /gluetun
             name: gluetun
@@ -68,19 +76,19 @@ spec:
               - NET_ADMIN
         readinessProbe:
           httpGet:
-            path: /v1/openvpn/portforwarded
-            port: 8000
-          initialDelaySeconds: 10
-          periodSeconds: 5
-          timeoutSeconds: 3
-        livenessProbe:
-          httpGet:
-            path: /v1/openvpn/status
+            path: /v1/portforward
             port: 8000
           initialDelaySeconds: 15
           periodSeconds: 10
           timeoutSeconds: 3
-  
+        livenessProbe:
+          httpGet:
+            path: /v1/vpn/status
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 3
+
       - image: lscr.io/linuxserver/qbittorrent:latest
         name: qbittorrent
         env:
@@ -89,7 +97,7 @@ spec:
           - name: PGID
             value: "865"
           - name: TZ
-            value: UTC/UTC
+            value: UTC
           - name: WEBUI_PORT
             value: "8080"
         ports:
