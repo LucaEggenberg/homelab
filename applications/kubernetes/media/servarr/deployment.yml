@@ -95,16 +95,11 @@ spec:
             - mountPath: /media
               name: nfs
 
-        - image: ghcr.io/flaresolverr/flaresolverr:latest
-          name: flaresolverr
+        - image: ghcr.io/thephaseless/byparr:latest
+          name: byparr
           ports:
             - containerPort: 8191
               protocol: TCP
-          env:
-            - name: "LOG_HTML"
-              value: "false"
-            - name: "CAPTCHA_SOLVER"
-              value: "none"
 
         - image: lscr.io/linuxserver/radarr:latest
           name: radarr
