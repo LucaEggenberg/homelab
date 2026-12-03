@@ -7,20 +7,28 @@ spec:
     matchLabels:
       app: jellyseerr
   replicas: 1
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         app: jellyseerr
     spec:
+      securityContext:
+        fsGroup: 1000
       containers:
-      - image: fallenbagel/jellyseerr:latest
-        name: jellyseerr
-        ports:
-          - containerPort: 5055
-            protocol: TCP
-        volumeMounts:
-          - mountPath: /app/config
-            name: arrstack
+        - image: ghcr.io/seerr-team/seerr:latest
+          name: jellyseerr
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+          ports:
+            - containerPort: 5055
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /app/config
+              name: arrstack
       volumes:
         - name: arrstack
           persistentVolumeClaim:
