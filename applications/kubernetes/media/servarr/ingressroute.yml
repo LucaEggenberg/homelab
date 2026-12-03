@@ -33,6 +33,6 @@ spec:
     kind: Rule
     services:
     - name: servarr-gateway
-      port: 9705
+      port: 8877
   tls:
     secretName: servarr-certificate-secret

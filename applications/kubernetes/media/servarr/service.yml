@@ -18,4 +18,4 @@ spec:
     - name: cleanuparr
       port: 11011
     - name: huntarr
-      port: 9705
+      port: 8877

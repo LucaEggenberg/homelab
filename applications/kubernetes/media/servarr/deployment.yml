@@ -141,6 +141,36 @@ spec:
             - mountPath: /config
               name: cleanuparr-pv
 
+        - name: houndarr
+          image: ghcr.io/av1155/houndarr:latest
+          env:
+            - name: TZ
+              value: "Europe/Zurich"
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+          ports:
+            - name: web
+              containerPort: 8877
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8877
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8877
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - mountPath: /data
+              name: huntarr-pv
+              
+
       restartPolicy: Always
       volumes:
         - name: nfs
