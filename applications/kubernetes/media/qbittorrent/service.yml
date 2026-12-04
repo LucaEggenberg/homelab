@@ -15,5 +15,8 @@ spec:
     port: 6881
     protocol: UDP
     targetPort: 6881
+  - name: gluetun-control
+    port: 8000
+    targetPort: 8000
   selector:
     app: qbittorrent
