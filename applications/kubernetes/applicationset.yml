@@ -20,7 +20,10 @@ spec:
       source:
         repoURL: https://git.eggenberg.io/luca/homelab
         targetRevision: HEAD
-        path: argocd/applications
+        path: applications/kubernetes
+        directory:
+          recurse: true
+          include: '*/app.yml'
       destination:
         server: '{{.url}}'
         namespace: argocd

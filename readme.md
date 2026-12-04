@@ -33,10 +33,10 @@ OpenTofu is used to interface with Unifi for network configuration and with Prox
 
 Infrastructure definitions are abstracted into yaml data files. These act as a high-level, provider-agnostic description of resources, which are then translated into OpenTofu resources. This approach reduces code duplication and limits direct exposure to provider-specific implementation details.
 
-#### **`./infrastructure/main.tf`**
-Responsible for converting yaml resources under `./infrastructure/data/` into OpenTofu resources.
+#### **`./tofu/main.tf`**
+Responsible for converting yaml resources under `./tofu/data/` into OpenTofu resources.
 
-#### **`./infrastructure/data/hosts.yml`**
+#### **`./tofu/data/hosts.yml`**
 Represents a host on the network, either physical or virtual.
 
 Host definitinos automatically result in:
@@ -77,13 +77,13 @@ example:
     role: virtual-machine
 ```
 
-#### **`./infrastructure/data/zones.yml`**
+#### **`./tofu/data/zones.yml`**
 Holds available Zones from Unifi. This is a readonly collection for id resolution. No resources are created, modified or deleted.
 
-#### **`./infrastructure/data/networks.yml`**
+#### **`./tofu/data/networks.yml`**
 Holds Vlans/Networks from Unifi. This is a readonly collection for id resolution. No resources are created, modified or deleted.
 
-#### **`./infrastructure/data/firewall_groups.yml`**
+#### **`./tofu/data/firewall_groups.yml`**
 Holds reusable groups to be used in firewall policies.
 
 example:
@@ -102,7 +102,7 @@ web_ports:
     - "443"
 ```
 
-#### **`./infrastructure/data/firewall_policies.yml`**
+#### **`./tofu/data/firewall_policies.yml`**
 Represents Unifi Zone-Policy records.
 
 example:
@@ -153,9 +153,11 @@ wan_allow_traefik_public_https:
 ---
 Kubernetes Apps follow the ArgoCD App of Apps pattern. 
 
-An ApplicationSet resource defined in `./argocd/applicationset.yml` ensures all application definitions under `./argocd/applications/` are continusously reconciled.
+An ApplicationSet resource defined in `./applications/kubernetes/applicationset.yml` automatically reconciles all apps found in `applications/kubernetes/*/app.yml` eg. `./applications/kubernetes/media/app.yml`
 
-These Application resources point to `./applications/kubernetes/` as a source, where all manifests will be created.
+ensures all application definitions under `./applications/kubernetes/*` are continusously reconciled.
+
+The ApplicationSet specifically searches for `app.yml` application definitions 
 
 ## Usage
 Clone the repository:
@@ -183,7 +185,7 @@ tofu apply
 #### Applications / Services
 Kubernetes Apps are managed through ArgoCD.
 
-ArgoCD Application-Definitions live under `./argocd/applications/`
+ArgoCD Application-Definitions live under `./applications/kubernetes/<namespace>/app.yml`
 
 Manifests are managed under `./applications/kubernetes/<namespace>/`
 
