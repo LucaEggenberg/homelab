@@ -153,9 +153,9 @@ wan_allow_traefik_public_https:
 ---
 Kubernetes Apps follow the ArgoCD App of Apps pattern. 
 
-An ApplicationSet resource defined in `./applications/kubernetes/applicationset.yml` automatically reconciles all apps found in `applications/kubernetes/*/app.yml` eg. `./applications/kubernetes/media/app.yml`
+An ApplicationSet resource defined in `.kubernetes/applicationset.yml` automatically reconciles all apps found in `kubernetes/*/*/app.yml` eg. `./kubernetes/apps/media/app.yml`
 
-ensures all application definitions under `./applications/kubernetes/*` are continusously reconciled.
+ensures all application definitions under `./kubernetes/*` are continusously reconciled.
 
 The ApplicationSet specifically searches for `app.yml` application definitions 
 
@@ -185,9 +185,9 @@ tofu apply
 #### Applications / Services
 Kubernetes Apps are managed through ArgoCD.
 
-ArgoCD Application-Definitions live under `./applications/kubernetes/<namespace>/app.yml`
+ArgoCD Application-Definitions live under `./kubernetes/<namespace>/app.yml`
 
-Manifests are managed under `./applications/kubernetes/<namespace>/`
+Manifests are managed under `./kubernetes/<namespace>/`
 
 #### Secrets
 To allow kubernetes secrets to be stored in Git, they are encrypted using sealed-secrets.

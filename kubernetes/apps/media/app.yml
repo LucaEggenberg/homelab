@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: media
+spec:
+  project: default
+  source:
+    repoURL: https://git.eggenberg.io/luca/homelab.git
+    path: kubernetes/apps/media
+    targetRevision: HEAD
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: media
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true
+

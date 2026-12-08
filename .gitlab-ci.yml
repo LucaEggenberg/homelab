@@ -11,11 +11,11 @@ opentofu-ci:
   stage: CI
   rules:
     - changes:
-        - infrastructure/**/*
-        - pipelines/gitlab/opentofu-ci.yml
-        - pipelines/gitlab/opentofu-cd.yml
+        - tofu/**/*
+        - .gitlab/ci/opentofu-ci.yml
+        - .gitlab/ci/opentofu-cd.yml
   trigger:
-    include: pipelines/gitlab/opentofu-ci.yml
+    include: .gitlab/ci/opentofu-ci.yml
     strategy: depend
 
 opentofu-cd:
@@ -24,19 +24,19 @@ opentofu-cd:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       changes:
-        - infrastructure/**/*
-        - pipelines/gitlab/opentofu-cd.yml
+        - tofu/**/*
+        - .gitlab/ci/opentofu-cd.yml
   trigger:
-    include: pipelines/gitlab/opentofu-cd.yml
+    include: .gitlab/ci/opentofu-cd.yml
     strategy: depend
 
 homeassistant-ci:
   stage: CI
   rules:
     - changes:
-        - applications/homeassistant/**/*
-        - pipelines/gitlab/homeassistant-ci.yml
-        - pipelines/gitlab/homeassistant-cd.yml
+        - configs/homeassistant/**/*
+        - .gitlab/ci/homeassistant-ci.yml
+        - .gitlab/ci/homeassistant-cd.yml
   trigger:
     include: pipelines/gitlab/homeassistant-ci.yml
     strategy: depend
@@ -47,18 +47,17 @@ homeassistant-cd:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       changes:
-        - applications/homeassistant/**/*
-        - pipelines/gitlab/homeassistant-cd.yml
+        - configs/homeassistant/**/*
+        - .gitlab/ci/homeassistant-cd.yml
   trigger:
-    include: pipelines/gitlab/homeassistant-cd.yml
+    include: .gitlab/ci/homeassistant-cd.yml
     strategy: depend
 
 k8s-ci:
   stage: CI
   rules:
     - changes:
-      - argocd/**/*
-      - applications/kubernetes/**/*
+      - kubernetes/**/*
   script:
     - echo "K8s CI TBD..."
 

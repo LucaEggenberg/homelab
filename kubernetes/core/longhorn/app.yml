@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: longhorn
+  namespace: argocd
+spec:
+  project: default
+  sources:
+  - repoURL: https://charts.longhorn.io
+    chart: longhorn
+    targetRevision: v1.8.1
+    helm:
+      valueFiles:
+        - $values/kubernetes/core/longhorn/helm-values.yml
+  - path: kubernetes/core/longhorn
+    repoURL: https://git.eggenberg.io/luca/homelab.git
+    targetRevision: HEAD
+    ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: longhorn-system
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true
