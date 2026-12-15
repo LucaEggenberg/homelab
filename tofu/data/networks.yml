@@ -48,6 +48,4 @@ networks:
     dhcp_stop: "10.10.40.254"
     dhcp_dns:
       - "10.10.20.53"
-      - "1.1.1.1"
-      - "1.0.0.1"
     multicast_dns: true
