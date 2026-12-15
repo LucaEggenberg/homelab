@@ -1,0 +1,17 @@
+garage:
+  singleNode: true
+  metadataAutoSnapshotInterval: "6h"
+
+persistence:
+  meta:
+    storageClass: "longhorn-daily-backup"
+    size: 1Gi
+  data:
+    storageClass: "longhorn-daily-backup"
+    size: 20Gi
+
+resources:
+  requests:
+    memory: 256Mi
+  limits:
+    memory: 512Mi
