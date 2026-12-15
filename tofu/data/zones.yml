@@ -9,10 +9,10 @@ zones:
     name: "External"
 
   vpn:
-    name: "Vpn"
+    name: "VPN"
 
   hotspot:
     name: "Hotspot"
 
   dmz:
-    name: "Dmz"
+    name: "DMZ"
