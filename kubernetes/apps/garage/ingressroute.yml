@@ -14,10 +14,5 @@ spec:
     services:
     - name: garage
       port: 3900
-  - match: Host(`ui.s3.kube.eggenberg.io`)
-    kind: Rule
-    services:
-    - name: garage
-      port: 3903
   tls:
     secretName: garage-certificate-secret

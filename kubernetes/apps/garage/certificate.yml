@@ -10,4 +10,3 @@ spec:
     kind: ClusterIssuer
   dnsNames:
   - api.s3.kube.eggenberg.io
-  - ui.s3.kube.eggenberg.io
