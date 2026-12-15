@@ -1,13 +1,13 @@
 terraform {
   required_providers {
     unifi = {
-      source = "filipowm/unifi"
-      version = ">=1.0.0"
+      source = "ubiquiti-community/unifi"
+      version = "~>0.70"
     }
   }
 }
 
-resource "unifi_firewall_zone_policy" "this" {
+resource "unifi_firewall_policy" "this" {
   site    = var.site
   name    = var.name
   index   = var.index
