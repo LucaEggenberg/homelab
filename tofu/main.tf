@@ -2,6 +2,7 @@ locals {
     networks            = yamldecode(file("${path.module}/data/networks.yml"))["networks"]
     zones               = yamldecode(file("${path.module}/data/zones.yml"))["zones"]
     firewall_groups     = yamldecode(file("${path.module}/data/firewall_groups.yml"))["groups"]
+    vpn                 = yamldecode(file("${path.module}/data/vpn.yml"))["wireguard"]
 
     network_ids = { for key, group_ref in module.networks : upper(key) => group_ref.id }
     zone_ids    = { for key, group_ref in module.zones : upper(key) => group_ref.id }
@@ -159,4 +160,17 @@ module "dns_records" {
     host_ip     = each.value.ip
     cnames      = lookup(each.value, "cnames", [])
     subdomains  = lookup(each.value, "subdomains", [])
+}
+
+module "wireguard_vpn" {
+  source = "./modules/wireguard_vpn"
+
+  site          = var.unifi_site
+  name          = local.vpn.name
+  subnet        = local.vpn.subnet
+  port          = local.vpn.port
+  wan_interface = local.vpn.wan_interface
+  dns_servers   = local.vpn.dns_servers
+  private_key   = var.wg_server_private_key
+  peers         = local.vpn.peers
 }

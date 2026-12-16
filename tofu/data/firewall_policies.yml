@@ -163,3 +163,109 @@ policies:
       ip_group: "nas_ip"
       port_matching_type: "OBJECT"
       port_group: "smb_nfs_ports"
+
+  vpn_offsite_nas_allow_replication:
+    name: "VPN Offsite NAS -> Primary NAS (Replication)"
+    action: "ALLOW"
+    protocol: "tcp"
+    index: 10010
+    logging: true
+    create_allow_respond: true
+    src:
+      zone: "vpn"
+      matching_target: "IP"
+      ip_group: "wg_offsite_nas_ip"
+    dst:
+      zone: "internal"
+      matching_target: "IP"
+      ip_group: "nas_ip"
+      port_matching_type: "OBJECT"
+      port_group: "replication_ports"
+
+  vpn_offsite_nas_block_internal:
+    name: "VPN Offsite NAS -> Internal (BLOCK)"
+    action: "BLOCK"
+    index: 10020
+    logging: true
+    src:
+      zone: "vpn"
+      matching_target: "IP"
+      ip_group: "wg_offsite_nas_ip"
+    dst:
+      zone: "internal"
+      matching_target: "ANY"
+
+  vpn_admin_allow_gateway:
+    name: "VPN Admin -> UDM"
+    action: "ALLOW"
+    index: 10030
+    src:
+      zone: "vpn"
+      matching_target: "IP"
+      ip_group: "wg_admin_ips"
+    dst:
+      zone: "gateway"
+      matching_target: "IP"
+      ips: [ "10.10.10.1" ]
+
+  vpn_admin_allow_internal:
+    name: "VPN Admin -> Internal"
+    action: "ALLOW"
+    index: 10040
+    create_allow_respond: true
+    src:
+      zone: "vpn"
+      matching_target: "IP"
+      ip_group: "wg_admin_ips"
+    dst:
+      zone: "internal"
+      matching_target: "ANY"
+
+  vpn_admin_allow_dmz:
+    name: "VPN Admin -> DMZ"
+    action: "ALLOW"
+    index: 10050
+    create_allow_respond: true
+    src:
+      zone: "vpn"
+      matching_target: "IP"
+      ip_group: "wg_admin_ips"
+    dst:
+      zone: "dmz"
+      matching_target: "ANY"
+
+  vpn_block_all_internal:
+    name: "VPN -> Internal (Default BLOCK)"
+    action: "BLOCK"
+    index: 10900
+    logging: true
+    src:
+      zone: "vpn"
+      matching_target: "ANY"
+    dst:
+      zone: "internal"
+      matching_target: "ANY"
+
+  vpn_block_all_dmz:
+    name: "VPN -> DMZ (Default BLOCK)"
+    action: "BLOCK"
+    index: 10900
+    logging: true
+    src:
+      zone: "vpn"
+      matching_target: "ANY"
+    dst:
+      zone: "dmz"
+      matching_target: "ANY"
+
+  vpn_block_all_gateway:
+    name: "VPN -> Gateway (Default BLOCK)"
+    action: "BLOCK"
+    index: 10900
+    logging: true
+    src:
+      zone: "vpn"
+      matching_target: "ANY"
+    dst:
+      zone: "gateway"
+      matching_target: "ANY"

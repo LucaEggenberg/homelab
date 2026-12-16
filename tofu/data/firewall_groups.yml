@@ -41,6 +41,17 @@ groups:
     members:
       - "10.10.20.11"
 
+  wg_admin_ips:
+    type: address-group
+    members:
+      - "10.10.99.2"
+      - "10.10.99.3"
+
+  wg_offsite_nas_ip:
+    type: address-group
+    members:
+      - "10.10.99.10"
+
   web_ports:
     type: port-group
     members:
@@ -64,3 +75,8 @@ groups:
     members:
       - "8096"
       - "7359"
+
+  replication_ports:
+    type: port-group
+    members:
+      - "22"
