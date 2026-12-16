@@ -100,7 +100,7 @@ module "policies" {
   ip_version           = each.value.ip_version
   create_allow_respond = each.value.create_allow_respond
   src                  = each.value.src
-  dst                  = each.value.src
+  dst                  = each.value.dst
 }
 
 module "static_leases" {
