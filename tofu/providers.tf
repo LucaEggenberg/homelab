@@ -5,8 +5,8 @@ terraform {
             version = "3.0.2-rc07"
         }
         unifi = {
-            source = "filipowm/unifi"
-            version = "1.0.0"
+            source  = "ubiquiti-community/unifi"
+            version = "0.70.2"
         }
     }
 }

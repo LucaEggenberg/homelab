@@ -1,0 +1,20 @@
+wireguard:
+  name: "wireguard-server"
+  subnet: "10.10.99.1/24"
+  port: 51820
+  wan_interface: "wan"
+  dns_servers:
+    - "10.10.10.1"
+
+  peers:
+    macbook-air:
+      interface_ip: "10.10.99.2"
+      public_key: "UgztLgyVHOFkEBYpqbdr9qu7DGbLLPQrt73IqNcvhXI="
+
+    phone:
+      interface_ip: "10.10.99.3"
+      public_key: "FAMfeH/2MdCZAZu0zK5eY9NTX7cW+uBwbn6KZBvVoCw="
+
+    offsite-nas:
+      interface_ip: "10.10.99.10"
+      public_key: "jmES9J+Aeqist5guu92uzUrlr8Cgzh70QnSYzByrjXo="

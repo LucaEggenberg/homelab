@@ -20,3 +20,9 @@ variable "nixos_template_name" {
     default = "nixos-template"
     description = "vm template for nixOS"
 }
+
+variable "wg_server_private_key" {
+    type = string
+    sensitive = true
+    description = "WireGuard server private key for Unifi"
+}

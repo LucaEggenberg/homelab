@@ -88,4 +88,15 @@ resource "proxmox_vm_qemu" "server" {
 
   ipconfig0   = "ip=${var.network.ip}/24,gw=${var.network.gateway}"    
   sshkeys     = join("\n", var.ssh_keys)
+
+  lifecycle {
+    prevent_destroy = true
+
+    ignore_changes = [
+      clone,
+      full_clone,
+      sshkeys,
+      tags,
+    ]
+  }
 }

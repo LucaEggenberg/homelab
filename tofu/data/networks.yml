@@ -35,7 +35,7 @@ networks:
     subnet: "10.10.11.1/24"
     gateway: "10.10.11.1"
     dhcp_start: "10.10.11.100"
-    dhcp_stop: "10.10.10.254"
+    dhcp_stop: "10.10.11.254"
     dhcp_dns: [ "10.10.10.1" ]
     multicast_dns: true
 
@@ -45,9 +45,7 @@ networks:
     subnet: "10.10.40.1/24"
     gateway: "10.10.40.1"
     dhcp_start: "10.10.40.6"
-    dhcp_stop: "10.10.10.254"
-    dhcp_dns: 
+    dhcp_stop: "10.10.40.254"
+    dhcp_dns:
       - "10.10.20.53"
-      - "1.1.1.1"
-      - "1.0.0.1"
     multicast_dns: true

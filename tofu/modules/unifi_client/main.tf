@@ -1,14 +1,13 @@
 terraform {
   required_providers {
     unifi = {
-      source = "filipowm/unifi"
-      version = ">=1.0.0"
+      source = "ubiquiti-community/unifi"
+      version = "~>0.70"
     }
   }
 }
 
-
-resource "unifi_user" "this" {
+resource "unifi_client" "this" {
     mac                    = var.mac
     name                   = var.name
     fixed_ip               = var.ip
