@@ -9,22 +9,22 @@ terraform {
 
 resource "unifi_dns_record" "this" {
   name   = "${var.host_name}.${var.domain}"
-  type   = "A"
-  record = var.host_ip
+  record_type   = "A"
+  value = var.host_ip
 }
 
 resource "unifi_dns_record" "cnames" {
   for_each = toset(var.cnames)
 
   name   = "${each.value}.${var.domain}"
-  type   = "CNAME"
-  record = unifi_dns_record.this.name
+  record_type   = "CNAME"
+  value = unifi_dns_record.this.name
 } 
 
 resource "unifi_dns_record" "subdomains" {
   for_each = toset(var.subdomains)
 
   name   = "${each.value}.${var.host_name}.${var.domain}"
-  type   = "CNAME"
-  record = unifi_dns_record.this.name
+  record_type   = "CNAME"
+  value = unifi_dns_record.this.name
 } 

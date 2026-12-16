@@ -7,7 +7,7 @@ terraform {
   }
 }
 
-resource "unifi_user" "this" {
+resource "unifi_client" "this" {
     mac                    = var.mac
     name                   = var.name
     fixed_ip               = var.ip

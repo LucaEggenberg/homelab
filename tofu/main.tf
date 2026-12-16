@@ -10,27 +10,40 @@ locals {
     hosts       = yamldecode(file("${path.module}/data/hosts.yml"))["hosts"]
     hosts_map   = { for s in local.hosts : s.id => s }
 
-    firewall_policy_defaults = {
-        index             = 10000
-        src_group         = null
-        dst_group         = null
-        src_ip            = null
-        dst_ip            = null
-        src_ports         = null
-        dst_ports         = null
-        src_port          = null
-        dst_port          = null
-        web_domains       = null
-        protocol          = null
-        ip_version        = "BOTH"
-        logging           = false
-        auto_allow_return = false
-    }
-
     firewall_policies_raw = yamldecode(file("${path.module}/data/firewall_policies.yml"))["policies"]
     firewall_policies = {
-        for k, p in local.firewall_policies_raw :
-        k => merge(local.firewall_policy_defaults, p)
+      for k, p in local.firewall_policies_raw : k => {
+        name                 = p.name
+        action               = p.action
+        enabled              = lookup(p, "enabled", true)
+        logging              = lookup(p, "logging", false)
+        protocol             = lookup(p, "protocol", null)
+        ip_version           = lookup(p, "ip_version", "BOTH")
+        create_allow_respond = lookup(p, "create_allow_respond", false)
+
+        src = {
+          zone_id            = local.zone_ids[upper(p.src.zone)]
+          matching_target    = p.src.matching_target
+          ip_group_id        = lookup(p.src, "ip_group", null) != null ? local.group_ids[upper(p.src.ip_group)] : null
+          ips                = lookup(p.src, "ips", null)
+          network_ids        = lookup(p.src, "networks", null) != null ? [for n in p.src.networks : local.network_ids[upper(n)]] : null
+          port_matching_type = lookup(p.src, "port_matching_type", null)
+          port_group_id      = lookup(p.src, "port_group", null) != null ? local.group_ids[upper(p.src.port_group)] : null
+          port               = lookup(p.src, "port", null)
+        }
+
+        dst = {
+          zone_id            = local.zone_ids[upper(p.dst.zone)]
+          matching_target    = p.dst.matching_target
+          ip_group_id        = lookup(p.dst, "ip_group", null) != null ? local.group_ids[upper(p.dst.ip_group)] : null
+          ips                = lookup(p.dst, "ips", null)
+          network_ids        = lookup(p.dst, "networks", null) != null ? [for n in p.dst.networks : local.network_ids[upper(n)]] : null
+          web_domains        = lookup(p.dst, "web_domains", null)
+          port_matching_type = lookup(p.dst, "port_matching_type", null)
+          port_group_id      = lookup(p.dst, "port_group", null) != null ? local.group_ids[upper(p.dst.port_group)] : null
+          port               = lookup(p.dst, "port", null)
+        }
+      }
     }
 
     vm_templates = {
@@ -78,54 +91,20 @@ module "policies" {
   source   = "./modules/firewall_policy"
   for_each = local.firewall_policies
 
-  site    = var.unifi_site
-  name    = each.value.name
-  action  = each.value.action
-  index   = each.value.index
-
-  src_zone_id = local.zone_ids[upper(each.value.src_zone)]
-  dst_zone_id = local.zone_ids[upper(each.value.dst_zone)]
-
-  src_group_id = (each.value.src_group == null
-    ? null
-    : local.group_ids[upper(each.value.src_group)])
-
-  dst_group_id = (each.value.dst_group == null
-    ? null
-    : local.group_ids[upper(each.value.dst_group)])
-
-  src_ips = (each.value.src_ip == null 
-    ? null 
-    : [each.value.src_ip])
-
-  dst_ips = (each.value.dst_ip == null 
-    ? null 
-    : [each.value.dst_ip])
-
-  src_port_group_id = (each.value.src_ports == null
-    ? null
-    : local.group_ids[upper(each.value.src_ports)])
-
-  dst_port_group_id = (each.value.dst_ports == null
-    ? null
-    : local.group_ids[upper(each.value.dst_ports)])
-
-  src_port  = each.value.src_port
-  dst_port  = each.value.dst_port
-
-  web_domains       = each.value.web_domains
-  protocol          = each.value.protocol
-  ip_version        = each.value.ip_version
-  logging            = each.value.logging
-  auto_allow_return  = each.value.auto_allow_return
-
-  depends_on = [
-    module.firewall_groups
-  ]
+  site                 = var.unifi_site
+  name                 = each.value.name
+  action               = each.value.action
+  enabled              = each.value.enabled
+  logging              = each.value.logging
+  protocol             = each.value.protocol
+  ip_version           = each.value.ip_version
+  create_allow_respond = each.value.create_allow_respond
+  src                  = each.value.src
+  dst                  = each.value.src
 }
 
 module "static_leases" {
-    source = "./modules/unifi_user"
+    source = "./modules/unifi_client"
 
     for_each = {
         for s in local.hosts : s.id => s

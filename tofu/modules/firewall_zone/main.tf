@@ -11,6 +11,6 @@ resource "unifi_firewall_zone" "this" {
     name     = var.name
     
     lifecycle {
-      ignore_changes = [ networks ]
+      ignore_changes = [ network_ids ]
     }
 }
