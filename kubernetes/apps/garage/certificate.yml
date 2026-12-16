@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: garage-ingressroute-certificate
+  namespace: garage-system
+spec:
+  secretName: garage-certificate-secret
+  issuerRef:
+    name: cloudflare-clusterissuer
+    kind: ClusterIssuer
+  dnsNames:
+  - api.s3.kube.eggenberg.io
