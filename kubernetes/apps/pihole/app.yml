@@ -10,8 +10,8 @@ spec:
     chart: pihole
     helm:
       valueFiles:
-        - $values/applications/kubernetes/pihole/helm-values.yml
-  - path: applications/kubernetes/pihole
+        - $values/kubernetes/apps/pihole/helm-values.yml
+  - path: kubernetes/apps/pihole
     repoURL: https://git.eggenberg.io/luca/homelab.git
     targetRevision: HEAD
     ref: values
