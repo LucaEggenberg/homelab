@@ -51,10 +51,15 @@ global:
 nginx-ingress:
   enabled: false
 
+prometheus:
+  install: false
+
 gitlab:
   webservice:
     ingress:
       enabled: false
+  gitlab-exporter:
+    enabled: false
 
   gitlab-shell:
     service:
