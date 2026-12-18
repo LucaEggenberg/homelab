@@ -1,0 +1,52 @@
+keys:
+  # users
+  - &u-luca age1hlkhznl99sc8kh33weq7z90xdrsqz85wu5c86x7kf5pkxqvum3pq2n4d7p
+
+  # services
+  - &s-gitlab-runner age10ag5cjledg8y65zw0f8nkh4aeuy689xetyuryt58tcrrsw3v0aqs9xcutg
+  - &s-sops-operator age1fxly98nwvmvrwhxwx97sc64ytc0wqe2e346j0pgx7zxf6e6sqees85fgh4
+
+  # groups
+  - &g-nut-clients age126w8nwakc83s35znk5av82nljfa63m7v7kvwljxanjdn5d9eeqnqm7vyhs
+  - &g-kubernetes-nodes age1ch0wn0mrwnnckp54a0742hl39053ajgwrhn0459tejt0l0uryduq9kxsqs
+
+creation_rules:
+  # NixOS: top-level host/user secrets
+  - path_regex: ^nixos/secrets/[^/]+\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - *u-luca
+
+  # NixOS: domain grouped secrets
+  - path_regex: ^nixos/secrets/kubernetes/[^/]+\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - *u-luca
+          - *g-kubernetes-nodes
+
+  - path_regex: ^nixos/secrets/nut/[^/]+\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - *u-luca
+          - *g-nut-clients
+
+  - path_regex: ^nixos/secrets/gitlab/[^/]+\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - *u-luca
+          - *s-gitlab-runner
+
+  # Kubernetes
+  - path_regex: ^kubernetes/.*\.sops\.ya?ml$
+    encrypted_regex: ^(data|stringData)$
+    key_groups:
+      - age:
+          - *u-luca
+          - *s-sops-operator
+
+  # OpenTofu
+  - path_regex: ^tofu/.*\.sops\.env$
+    key_groups:
+      - age:
+          - *u-luca
+          - *s-gitlab-runner
