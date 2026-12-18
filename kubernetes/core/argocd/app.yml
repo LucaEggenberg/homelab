@@ -5,20 +5,20 @@ metadata:
 spec:
   project: default
   sources:
-    - repoURL: https://argoproj.github.io/argo-helm
-      chart: argo-cd
-      targetRevision: 7.8.12
-      helm:
-        releaseName: argocd
-        valueFiles:
-          - $values/argocd/helm-values.yaml
-    - repoURL: https://git.eggenberg.io/luca/homelab.git
-      path: kubernetes/core/argocd
-      targetRevision: main
-      ref: values
+  - repoURL: https://argoproj.github.io/argo-helm
+    targetRevision: 7.8.12
+    chart: argo-cd
+    helm:
+      valueFiles:
+        - $values/kubernetes/core/argocd/helm-values.yaml
+  - repoURL: https://git.eggenberg.io/luca/homelab.git
+    path: kubernetes/core/argocd
+    targetRevision: HEAD
+    ref: values
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
   syncPolicy:
     syncOptions:
+      - CreateNamespace=true
       - ServerSideApply=true
