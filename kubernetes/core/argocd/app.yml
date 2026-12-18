@@ -9,6 +9,7 @@ spec:
     targetRevision: 7.8.12
     chart: argo-cd
     helm:
+      releaseName: argocd
       valueFiles:
         - $values/kubernetes/core/argocd/helm-values.yml
   - repoURL: https://git.eggenberg.io/luca/homelab.git
@@ -21,4 +22,3 @@ spec:
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
-      - ServerSideApply=true
