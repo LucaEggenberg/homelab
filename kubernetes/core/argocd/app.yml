@@ -11,7 +11,7 @@ spec:
       helm:
         releaseName: argocd
         valueFiles:
-          - $values/argocd/argocd-values.yaml
+          - $values/argocd/helm-values.yaml
     - repoURL: https://git.eggenberg.io/luca/homelab.git
       path: kubernetes/core/argocd
       targetRevision: main
