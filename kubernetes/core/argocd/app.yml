@@ -10,7 +10,7 @@ spec:
     chart: argo-cd
     helm:
       valueFiles:
-        - $values/kubernetes/core/argocd/helm-values.yaml
+        - $values/kubernetes/core/argocd/helm-values.yml
   - repoURL: https://git.eggenberg.io/luca/homelab.git
     path: kubernetes/core/argocd
     targetRevision: HEAD
