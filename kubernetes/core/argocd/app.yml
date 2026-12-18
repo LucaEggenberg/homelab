@@ -16,6 +16,8 @@ spec:
     path: kubernetes/core/argocd
     targetRevision: HEAD
     ref: values
+    directory:
+      exclude: app.yml
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
