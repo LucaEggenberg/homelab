@@ -35,7 +35,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 key: WIREGUARD_PRIVATE_KEY
-                name: proton-secrets
+                name: proton-wireguard-secrets
           - name: WIREGUARD_ADDRESSES
             value: "10.2.0.2/32"
           - name: WIREGUARD_MTU

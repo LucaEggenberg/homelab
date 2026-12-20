@@ -53,7 +53,7 @@ spec:
             - name: WIREGUARD_PRIVATE_KEY
               valueFrom:
                 secretKeyRef:
-                  name: gateway-proton-secret
+                  name: proton-wireguard-secrets
                   key: WIREGUARD_PRIVATE_KEY
             - name: WIREGUARD_ADDRESSES
               value: "10.2.0.2/32"
