@@ -164,6 +164,23 @@ policies:
       port_matching_type: "OBJECT"
       port_group: "smb_nfs_ports"
 
+  internal_nas_allow_vpn_replication:
+    name: "Primary NAS -> VPN Offsite NAS (Replication)"
+    action: "ALLOW"
+    index: 10015
+    protocol: "tcp"
+    create_allow_respond: true
+    src:
+      zone: "internal"
+      matching_target: "IP"
+      ip_group: "nas_ip"
+    dst:
+      zone: "vpn"
+      matching_target: "IP"
+      ip_group: "wg_offsite_nas_ip"
+      port_matching_type: "OBJECT"
+      port_group: "replication_ports"
+
   vpn_offsite_nas_allow_replication:
     name: "VPN Offsite NAS -> Primary NAS (Replication)"
     action: "ALLOW"
@@ -181,6 +198,22 @@ policies:
       ip_group: "nas_ip"
       port_matching_type: "OBJECT"
       port_group: "replication_ports"
+
+  vpn_offsite_nas_allow_replication_return:
+    name: "VPN Offsite NAS -> Primary NAS (Replication Return)"
+    action: "ALLOW"
+    index: 10016
+    protocol: "tcp"
+    src:
+      zone: "vpn"
+      matching_target: "IP"
+      ip_group: "wg_offsite_nas_ip"
+      port_matching_type: "OBJECT"
+      port_group: "replication_ports"
+    dst:
+      zone: "internal"
+      matching_target: "IP"
+      ip_group: "nas_ip"
 
   vpn_offsite_nas_block_internal:
     name: "VPN Offsite NAS -> Internal (BLOCK)"
