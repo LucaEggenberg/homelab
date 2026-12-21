@@ -16,6 +16,7 @@ locals {
     for k, p in local.firewall_policies_raw : k => {
       name                 = p.name
       action               = p.action
+      zone_pair            = "${upper(p.src.zone)}->${upper(p.dst.zone)}"
       enabled              = lookup(p, "enabled", true)
       logging              = lookup(p, "logging", false)
       protocol             = lookup(p, "protocol", null)
@@ -45,6 +46,19 @@ locals {
         port               = lookup(p.dst, "port", null)
       }
     }
+  }
+
+  allow_policies = {
+    for k, v in local.firewall_policies : k => v if v.action == "ALLOW"
+  }
+
+  block_policies = {
+    for k, v in local.firewall_policies : k => v if v.action != "ALLOW"
+  }
+
+  zone_pair_allow_keys = {
+    for zp in distinct([for v in local.firewall_policies : v.zone_pair]) :
+    zp => sort([for k, v in local.allow_policies : k if v.zone_pair == zp])
   }
 
   vm_templates = {
@@ -88,10 +102,10 @@ module "firewall_groups" {
   members = each.value.members
 }
 
-module "policies" {
+module "allow_policies" {
   source     = "./modules/firewall_policy"
-  for_each   = local.firewall_policies
-  depends_on = [ module.firewall_groups ]
+  for_each   = local.allow_policies
+  depends_on = [module.firewall_groups]
 
   site                 = var.unifi_site
   name                 = each.value.name
@@ -103,6 +117,29 @@ module "policies" {
   create_allow_respond = each.value.create_allow_respond
   src                  = each.value.src
   dst                  = each.value.dst
+}
+
+module "block_policies" {
+  source   = "./modules/firewall_policy"
+  for_each = local.block_policies
+  depends_on = [
+    module.firewall_groups,
+    module.allow_policies
+  ]
+
+  site                 = var.unifi_site
+  name                 = each.value.name
+  action               = each.value.action
+  enabled              = each.value.enabled
+  logging              = each.value.logging
+  protocol             = each.value.protocol
+  ip_version           = each.value.ip_version
+  create_allow_respond = each.value.create_allow_respond
+  src                  = each.value.src
+  dst                  = each.value.dst
+
+  # recreate if allow policy in same zone-pair was added/removed
+  replacement_trigger = lookup(local.zone_pair_allow_keys, each.value.zone_pair, [])
 }
 
 module "static_leases" {

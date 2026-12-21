@@ -7,6 +7,10 @@ terraform {
   }
 }
 
+resource "terraform_data" "order_trigger" {
+  input = var.replacement_trigger
+}
+
 resource "unifi_firewall_policy" "this" {
   site                 = var.site
   name                 = var.name
@@ -18,4 +22,8 @@ resource "unifi_firewall_policy" "this" {
   create_allow_respond = var.create_allow_respond
   source               = var.src
   destination          = var.dst
+
+  lifecycle {
+    replace_triggered_by = [terraform_data.order_trigger]
+  }
 }

@@ -66,3 +66,8 @@ variable "dst" {
     port               = optional(number)
   })
 }
+
+variable "replacement_trigger" {
+  type    = list(string)
+  default = []
+}
