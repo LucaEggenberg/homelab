@@ -1,33 +1,33 @@
 terraform {
   required_providers {
     proxmox = {
-        source = "telmate/proxmox"
-        version = "3.0.2-rc07"
+      source  = "telmate/proxmox"
+      version = "3.0.2-rc07"
     }
   }
 }
 
 resource "proxmox_vm_qemu" "server" {
-  name            = var.name
-  target_node     = var.node
-  agent           = 1
-  clone           = var.template
-  full_clone      = true
-  tags            = var.tags
+  name        = var.name
+  target_node = var.node
+  agent       = 1
+  clone       = var.template
+  full_clone  = true
+  tags        = var.tags
 
-  start_at_node_boot  = true
+  start_at_node_boot = true
 
-  bios     = var.bios
-  memory   = var.memory
-  balloon  = 1024 #minimum memory
-  
+  bios    = var.bios
+  memory  = var.memory
+  balloon = 1024 #minimum memory
+
   cpu {
     cores   = var.cpus
     sockets = var.sockets
     type    = "host"
   }
 
-  scsihw   = "virtio-scsi-single"
+  scsihw = "virtio-scsi-single"
 
   startup_shutdown {
     order            = -1
@@ -36,10 +36,10 @@ resource "proxmox_vm_qemu" "server" {
   }
 
   network {
-    id      = 0
-    bridge  = "vmbr0"
-    model   = "virtio"
-    tag     = var.network.vlan_id
+    id     = 0
+    bridge = "vmbr0"
+    model  = "virtio"
+    tag    = var.network.vlan_id
   }
 
   disks {
@@ -53,10 +53,10 @@ resource "proxmox_vm_qemu" "server" {
     virtio {
       virtio0 {
         disk {
-          storage = var.storage_pool
-          size = var.disk_size
-          iothread =  true
-          discard = true
+          storage  = var.storage_pool
+          size     = var.disk_size
+          iothread = true
+          discard  = true
         }
       }
     }
@@ -86,8 +86,8 @@ resource "proxmox_vm_qemu" "server" {
     }
   }
 
-  ipconfig0   = "ip=${var.network.ip}/24,gw=${var.network.gateway}"    
-  sshkeys     = join("\n", var.ssh_keys)
+  ipconfig0 = "ip=${var.network.ip}/24,gw=${var.network.gateway}"
+  sshkeys   = join("\n", var.ssh_keys)
 
   lifecycle {
     prevent_destroy = true

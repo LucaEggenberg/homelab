@@ -15,7 +15,7 @@ resource "unifi_vpn_server" "this" {
 
   wan = {
     interface = var.wan_interface
-    ip = "any"
+    ip        = "any"
   }
 
   dns = {
@@ -24,7 +24,7 @@ resource "unifi_vpn_server" "this" {
   }
 
   wireguard = {
-    port = var.port
+    port        = var.port
     private_key = var.private_key
   }
 }

@@ -1,6 +1,6 @@
 terraform {
   backend "s3" {
-    bucket = "tofu-state" 
+    bucket = "tofu-state"
     key    = "homelab/terraform.tfstate"
     region = "garage"
     endpoints = {

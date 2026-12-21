@@ -1,5 +1,5 @@
 variable "site" {
-  type = string
+  type    = string
   default = "default"
 }
 
@@ -12,28 +12,28 @@ variable "subnet" {
 }
 
 variable "port" {
-  type = number
+  type    = number
   default = 51820
 }
 
 variable "wan_interface" {
-  type = string
+  type    = string
   default = "wan"
 }
 
 variable "dns_servers" {
-  type = list(string)
+  type    = list(string)
   default = []
 }
 
 variable "private_key" {
-  type = string
+  type      = string
   sensitive = true
 }
 
 variable "peers" {
   type = map(object({
     interface_ip = string
-    public_key = string
+    public_key   = string
   }))
 }

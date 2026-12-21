@@ -1,4 +1,4 @@
 variable "name" {
-    type = string
-    description = "zone name"
+  type        = string
+  description = "zone name"
 }

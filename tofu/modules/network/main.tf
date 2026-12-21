@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     unifi = {
-      source = "ubiquiti-community/unifi"
+      source  = "ubiquiti-community/unifi"
       version = "~>0.70"
     }
   }
@@ -21,7 +21,7 @@ resource "unifi_network" "this" {
     leasetime = "86400s"
     start     = var.dhcp_start
     stop      = var.dhcp_stop
-    dns       = {
+    dns = {
       enabled = length(var.dhcp_dns) > 0
       servers = var.dhcp_dns
     }

@@ -1,7 +1,7 @@
 variable "site" {
-    type = string
-    description = "unifi site name"
-    default = "default"
+  type        = string
+  description = "unifi site name"
+  default     = "default"
 }
 
 variable "name" {
