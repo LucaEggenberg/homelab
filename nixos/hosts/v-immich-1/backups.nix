@@ -1,70 +1,47 @@
-{ config, pkgs, ... }: {
-  systemd.timers.immich-backup = {
-    description = "Immich backup";
-    wants = [ "immich-backup.service" ];
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "03:15";
-      Persistent = true;
-    };
+{ config, pkgs, ... }:
+let
+  stagingDir = "/var/backup/immich";
+  pgBin = "${config.services.postgresql.package}/bin";
+in
+{
+  sops.secrets."restic/password" = {
+    sopsFile = ../../secrets/immich/backups.yaml;
+  };
+  sops.secrets."restic/sftp_key" = {
+    sopsFile = ../../secrets/immich/backups.yaml;
+    mode = "0400";
   };
 
-  systemd.services.immich-backup = {
-    description = "Backup Immich (Postgres dump + app state)";
-    after = [ "network-online.target" "immich-server.service" "mnt-share.mount" ];
-    requires = [ "mnt-share.mount" ];
+  systemd.tmpfiles.rules = [
+    "d ${stagingDir} 0700 root root -"
+  ];
 
-    serviceConfig = {
-      Type = "oneshot";
-      User = "root";
+  my.appBackups = {
+    jobs.immich = {
+      paths = [ stagingDir ];
+      passwordFile = config.sops.secrets."restic/password".path;
+      sshKeyFile = config.sops.secrets."restic/sftp_key".path;
+
+      startAt = "02:30";
+
+      preBackupScript = ''
+        install -d -m 0700 ${stagingDir}
+
+        # Record versions for clean DR matching
+        {
+          echo "immich=${config.services.immich.package.version}"
+          echo "postgresql=${config.services.postgresql.package.version}"
+        } > ${stagingDir}/versions.txt
+
+        # Dump Immich database cleanly as plain SQL for optimal Restic deduplication
+        ${pkgs.sudo}/bin/sudo -u postgres \
+          ${pgBin}/pg_dump --clean --if-exists --dbname=immich \
+          > ${stagingDir}/immich.sql
+      '';
+
+      postBackupScript = ''
+        rm -f ${stagingDir}/immich.sql
+      '';
     };
-
-    path = with pkgs; [
-      postgresql_16
-      rsync
-      zstd
-      coreutils
-      findutils
-      gnutar
-      util-linux
-    ];
-
-    script = ''
-      set -euo pipefail
-
-      # Path updated to your new structure
-      BACKUPROOT="/mnt/share/backups"
-      TODAY="$(date +%Y-%m-%d)"
-      TMPDIR="/var/lib/immich-backup-tmp"
-      ARCHIVE="$BACKUPROOT/immich-$TODAY.tar.zst"
-
-      mkdir -p "$BACKUPROOT"
-      mkdir -p "$TMPDIR"
-      
-      # FIX: Give postgres permission to write the dump here
-      chown postgres:postgres "$TMPDIR"
-
-      echo "Dumping postgres database..."
-      runuser -u postgres -- pg_dump -Fc -d immich -f "$TMPDIR/immich.pg.dump"
-
-      echo "Copying app state (excluding heavy media/library)..."
-      # exclude 'library' because that's already on the NAS
-      rsync -aH --delete \
-        --exclude "library" \
-        --exclude "cache" \
-        --exclude "tmp" \
-        /var/lib/immich/ "$TMPDIR/var-lib-immich"
-
-      echo "Creating archive..."
-      tar -C "$TMPDIR" -c . | zstd -T0 -19 -o "$ARCHIVE"
-
-      # Cleanup
-      rm -rf "$TMPDIR"
-
-      echo "Pruning archives older than 60 days..."
-      find "$BACKUPROOT" -name "immich-*.tar.zst" -mtime +60 -delete
-
-      echo "Backup complete: $ARCHIVE"
-    '';
   };
 }

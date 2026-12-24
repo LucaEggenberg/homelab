@@ -38,7 +38,7 @@
         enable = true;
         extraPackages = with pkgs; [
             nvidia-vaapi-driver
-            vaapiVdpau
+            libva-vdpau-driver
             libvdpau-va-gl
         ];
     };
@@ -65,24 +65,24 @@
 
     # ensure directories exist for systemd not to fail at boot
     systemd.tmpfiles.rules = [
-        "d /media 0755 root root -"
-        "d /movies 0755 root root -"
-        "d /shows 0755 root root -"
+      "d /media 0755 root root -"
+      "L+ /movies - - - - /media/movies"
+      "L+ /shows - - - - /media/shows"
     ];
 
     fileSystems."/media" = {
         device = "10.10.10.20:/mnt/Storage/media";
         fsType = "nfs";
         options = [
-            "noauto"
-            "x-systemd.automount"
-            "nofail"
-            "_netdev"
-            "nfsvers=4.1"
-            "rsize=1048576"
-            "wsize=1048576"
-            "hard"
-            "timeo=600"
+          "x-systemd.automount"
+          "x-systemd.mount-timeout=30s"
+          "nofail"
+          "_netdev"
+          "nfsvers=4.1"
+          "rsize=1048576"
+          "wsize=1048576"
+          "hard"
+          "timeo=600"
         ];
     };
 
@@ -93,15 +93,9 @@
         options = [ "bind" ];
     };
 
-    fileSystems."/movies" = {
-        device = "/media/movies";
-        fsType = "none";
-        options = [ "bind" ];
-    };
-
-    fileSystems."/shows" = {
-        device = "/media/shows";
-        fsType = "none";
-        options = [ "bind" ];
+    systemd.services.jellyfin = {
+      after = [ "network-online.target" "media.automount" ];
+      wants = [ "network-online.target" ];
+      unitConfig.RequiresMountsFor = [ "/media" ];
     };
 }

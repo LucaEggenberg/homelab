@@ -5,6 +5,8 @@ keys:
   # services
   - &s-gitlab-runner age10ag5cjledg8y65zw0f8nkh4aeuy689xetyuryt58tcrrsw3v0aqs9xcutg
   - &s-sops-operator age1fxly98nwvmvrwhxwx97sc64ytc0wqe2e346j0pgx7zxf6e6sqees85fgh4
+  - &s-immich age1qjdjdgzst6requwx3ahhw6mw0nhwy6ue0pu9a0ttmd08tq033eyqg836vh
+  - &s-jellyfin age1s4ztlhc8pus74790a4dffuuqqhxu6hwkgc67zkpdhgvaykqgpu0q048a2y
 
   # groups
   - &g-nut-clients age126w8nwakc83s35znk5av82nljfa63m7v7kvwljxanjdn5d9eeqnqm7vyhs
@@ -35,6 +37,18 @@ creation_rules:
       - age:
           - *u-luca
           - *s-gitlab-runner
+
+  - path_regex: ^nixos/secrets/immich/[^/]+\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - *u-luca
+          - *s-immich
+
+  - path_regex: ^nixos/secrets/jellyfin/[^/]+\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - *u-luca
+          - *s-jellyfin 
 
   # Kubernetes
   - path_regex: ^kubernetes/.*\.sops\.ya?ml$

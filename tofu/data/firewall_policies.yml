@@ -134,6 +134,22 @@ policies:
       port_matching_type: "OBJECT"
       port_group: "smb_nfs_ports"
 
+  jellyfin_allow_sftp:
+    name: "Jellyfin -> NAS (SFTP)"
+    action: "ALLOW"
+    protocol: "tcp"
+    create_allow_respond: true
+    src:
+      zone: "dmz"
+      matching_target: "IP"
+      ip_group: "jellyfin_ip"
+    dst:
+      zone: "internal"
+      matching_target: "IP"
+      ip_group: "nas_ip"
+      port_matching_type: "SPECIFIC"
+      port: 22
+
   immich_allow_smb_nfs:
     name: "Immich -> NAS (SMB/NFS)"
     action: "ALLOW"
@@ -149,6 +165,22 @@ policies:
       ip_group: "nas_ip"
       port_matching_type: "OBJECT"
       port_group: "smb_nfs_ports"
+
+  immich_allow_sftp:
+    name: "Immich -> NAS (SFTP)"
+    action: "ALLOW"
+    protocol: "tcp"
+    create_allow_respond: true
+    src:
+      zone: "dmz"
+      matching_target: "IP"
+      ip_group: "immich_ip"
+    dst:
+      zone: "internal"
+      matching_target: "IP"
+      ip_group: "nas_ip"
+      port_matching_type: "SPECIFIC"
+      port: 22
 
   internal_nas_allow_vpn_replication:
     name: "Primary NAS -> VPN Offsite NAS (Replication)"
