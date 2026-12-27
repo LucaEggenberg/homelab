@@ -9,7 +9,8 @@ spec:
   cron: "0 */4 * * *"
   task: "snapshot"
   groups:
-  - longhorn-snapshots
+    - longhorn-snapshots
+    - default
   retain: 12
   concurrency: 2
 ---
@@ -20,12 +21,12 @@ metadata:
   namespace: longhorn-system
 spec:
   name: volume-daily-backup
-  cron: "0 2 * * *"
+  cron: "0 3 * * *"
   task: "backup"
   groups:
-  - longhorn-daily-backup
-  retain: 90
-  concurrency: 1
+    - longhorn-daily-backup
+  retain: 7
+  concurrency: 2
 ---
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
@@ -34,9 +35,27 @@ metadata:
   namespace: longhorn-system
 spec:
   name: volume-weekly-backup
-  cron: "0 4 * * 0"
+  cron: "0 2 * * 0"
   task: "backup"
   groups:
-  - longhorn-weekly-backup
+    - longhorn-daily-backup
+    - longhorn-weekly-backup
+    - default
+  retain: 4
+  concurrency: 2
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: volume-monthly-backup
+  namespace: longhorn-system
+spec:
+  name: volume-monthly-backup
+  cron: "0 1 1 * *"
+  task: "backup"
+  groups:
+    - longhorn-daily-backup
+    - longhorn-weekly-backup
+    - default
   retain: 12
-  concurrency: 1
+  concurrency: 2

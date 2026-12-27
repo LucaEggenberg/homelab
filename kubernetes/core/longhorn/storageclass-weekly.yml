@@ -2,6 +2,8 @@ kind: StorageClass
 apiVersion: storage.k8s.io/v1
 metadata:
   name: longhorn-weekly-backup
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
 provisioner: driver.longhorn.io
 allowVolumeExpansion: true
 reclaimPolicy: "Delete"
@@ -16,12 +18,12 @@ parameters:
   disableRevisionCounter: "true"
   dataEngine: "v1"
   recurringJobSelector: '[
-    {
-      "name":"longhorn-snapshots",
-      "isGroup":true
-    },
-    {
-      "name":"longhorn-weekly-backup",
-      "isGroup":true
-    }
-  ]'
+      {
+        "name":"longhorn-snapshots",
+        "isGroup":true
+      },
+      {
+        "name":"longhorn-weekly-backup",
+        "isGroup":true
+      }
+    ]'
