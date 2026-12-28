@@ -15,7 +15,7 @@ policies:
       port_group: "web_ports"
 
   guest_allow_dns:
-    name: "Hotspot -> Traefik Internal (DNS)"
+    name: "Hotspot -> PiHole (DNS)"
     action: "ALLOW"
     create_allow_respond: true
     src:
