@@ -38,10 +38,6 @@ spec:
                 - healthcheck
             initialDelaySeconds: 30
             periodSeconds: 30
-          lifecycle:
-            postStart:
-              exec:
-                command: ["/bin/sh", "-c", "(ip rule del table 51820; ip -6 rule del table 51820) || true"]
           env:
             # ProtonVPN / Wireguard
             - name: VPN_SERVICE_PROVIDER
@@ -53,13 +49,11 @@ spec:
             - name: WIREGUARD_PRIVATE_KEY
               valueFrom:
                 secretKeyRef:
-                  name: proton-wireguard-secrets
                   key: WIREGUARD_PRIVATE_KEY
+                  name: servarr-wg-secrets
             - name: WIREGUARD_ADDRESSES
               value: "10.2.0.2/32"
             # Network & DNS
-            - name: DOTW_LOCAL_NETWORK
-              value: "10.0.0.0/8"
             - name: FIREWALL_OUTBOUND_SUBNETS
               value: "10.42.0.0/16,10.43.0.0/16"
             - name: DNS_KEEP_NAMESERVER
