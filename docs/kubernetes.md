@@ -34,13 +34,13 @@ Here lie core components of the kubernetes cluster.
   - **UI:** `https://longhorn.kube.eggenberg.io` (`traefik-internal`)
   - **Backup Target:** `nfs://p-storage-1.eggenberg.io:/mnt/Storage/backups/kube`
   - **StorageClasses:**
-    - `longhorn-weekly-backup` *(current cluster default)*
-    - `longhorn-daily-backup`
+    - `longhorn-weekly-backup`
+    - `longhorn-daily-backup` *(cluster default)*
   - **Recurring Jobs (`recurring-jobs.yml`):**
     | Job | Schedule (UTC) | Task | Retention | Applies To |
     | :--- | :--- | :--- | :--- | :--- |
     | `volume-four-hour-snapshot` | Every 4h (`0 */4 * * *`) | Snapshot | 12 | `longhorn-snapshots`, `default` |
-    | `volume-daily-backup` | Daily `03:00` | Backup | 7 | `longhorn-daily-backup` |
+    | `volume-daily-backup` | Daily `03:00` | Backup | 7 | `longhorn-daily-backup`, `default` |
     | `volume-weekly-backup` | Sun `02:00` | Backup | 4 | `longhorn-daily-backup`, `longhorn-weekly-backup`, `default` |
     | `volume-monthly-backup` | 1st `01:00` | Backup | 12 | `longhorn-daily-backup`, `longhorn-weekly-backup`, `default` |
 - **`csi-driver-smb` (`1.20.0`, `kube-system`):** Provides the `monitoring-smb` StorageClass (`//storage.eggenberg.io/monitoring`, currently legacy/unused pending monitoring rebuild; `smb-sc.yml` is an unused upstream placeholder).
