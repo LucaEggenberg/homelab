@@ -105,3 +105,33 @@ sops kubernetes/apps/pihole/pihole-secrets.sops.yml
 # Re-encrypt files after changing recipients in .sops.yaml
 sops updatekeys <file>
 ```
+
+## Roadmap & Known Tech Debt
+
+Items intentionally deferred so documentation reflects the current state accurately:
+
+- **CI/CD Pipelines:**
+  - [ ] Rewrite `.gitlab-ci.yml` and `.gitlab/ci/` (currently legacy/broken; references old `infrastructure/` and `pipelines/gitlab/` paths)
+  - [ ] Remove or migrate legacy GitLab secrets (`minio-secrets`, `registry-storage-secret`)
+- **TrueNAS:**
+  - [ ] Automate TrueNAS system configuration backups
+  - [ ] Clean up users/groups and remove legacy `monitor` group
+  - [ ] Migrate Restic SFTP users from per-key `Authorized Keys` restrictions to SSH `Match Group restic-backups`
+  - [ ] Rename replication datasets (`strg-srv-02` / `strg-srv01` → `replication/p-storage-2` / `replication/p-storage-1`) and rename offsite host to `p-storage-2`
+- **Kubernetes:**
+  - [ ] Rebuild `homepage` dashboard (currently broken and lists stale apps)
+  - [ ] Complete `authentik` SSO setup and wire up the `authentik-auth` Traefik middleware
+  - [ ] Remove unused placeholder `kubernetes/core/csi/smb-sc.yml`
+  - [ ] Clean up media stack naming/config drift (`huntarr` vs `houndarr`, `flaresolverr` vs `byparr`, `gluetun` `TZ: UTC/UTC`, `houndarr` UID/GID vs `fsGroup`)
+  - [ ] Rebuild monitoring & alerting stack (Prometheus/Grafana/node-exporter)
+- **NixOS & Proxmox:**
+  - [ ] Parameterize `services.openiscsi.name` in `nixos/modules/kubernetes/longhorn.nix` per host (`${config.networking.hostName}`)
+  - [ ] Audit Immich local directories (`upload/`, `profile/`, `backups/`) vs. Restic backup scope
+  - [ ] Align Jellyfin `tmpfs` mount (`/var/cache/jellyfin/transcodes`) with Restic exclude paths (`/var/lib/jellyfin/transcodes`)
+  - [ ] Narrow default firewall ports `80`/`443` in `nixos/modules/server/networking.nix`
+  - [ ] Document/automate Proxmox VM template creation (`nixos-template`, `debian-cloud-template`)
+- **Networking & Home Assistant:**
+  - [ ] Replace placeholder Home Assistant dashboards under `configs/homeassistant/`
+  - [ ] Move `IOT` VLAN out of the `Internal` UniFi zone once Home Assistant is fully usable
+  - [ ] Revisit Pi-hole scope (currently assigned to `Guest` VLAN only)
+  - [ ] Revisit `meta.role` tags in `tofu/data/hosts.yml` for `p-kube-1,2,3`
