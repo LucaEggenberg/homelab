@@ -25,6 +25,7 @@ spec:
   task: "backup"
   groups:
     - longhorn-daily-backup
+    - default
   retain: 7
   concurrency: 2
 ---
